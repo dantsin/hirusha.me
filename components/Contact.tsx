@@ -6,8 +6,8 @@ const links = [
   },
   {
     label: "github",
-    value: "github.com/danthasinghe",
-    href: "https://github.com/danthasinghe",
+    value: "github.com/dantsin",
+    href: "https://github.com/dantsin",
   },
   {
     label: "linkedin",

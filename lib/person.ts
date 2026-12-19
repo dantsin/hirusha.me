@@ -7,8 +7,8 @@ export const person = {
   name: "Hirusha Danthasinghe",
   url: "https://itshirusha.me",
   sameAs: [
-    "https://github.com/danthasinghe",
+    "https://github.com/dantsin",
     "https://linkedin.com/in/hirusha-danthasinghe",
-    "https://dev.to/danthasinghe",
+    "https://dev.to/dantsin",
   ],
 } as const;
