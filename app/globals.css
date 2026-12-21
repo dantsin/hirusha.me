@@ -1,11 +1,20 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #0a0a0a;
+  --color-paper: #ecebe6;
+  --color-dim: #6f6e6a;
+  --color-line: #232322;
+  --color-signal: #c8ff2e;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
 :root {
-  --background: #050505;
-  --foreground: #e8e8e8;
-  --muted: #777;
-  --border: #242424;
-  --accent: #a8c98b;
+  --accent: #c8ff2e;
 }
 
 * {
@@ -13,37 +22,23 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.012;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-  z-index: 50;
-}
-
-.font-mono {
-  font-family: var(--font-geist-mono), monospace;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
 ::selection {
-  background: var(--foreground);
-  color: var(--background);
-}
-
-section {
-  scroll-margin-top: 64px;
+  background: var(--color-signal);
+  color: var(--color-ink);
 }
 
 a {
@@ -56,3 +51,121 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+:focus-visible {
+  outline: 1px solid var(--color-signal);
+  outline-offset: 4px;
+}
+
+@media (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
+html[data-skip] #loader {
+  display: none;
+}
+
+/* ---------- intro choreography (gated on html[data-ready]) ---------- */
+
+.rise {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 1.4s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 70ms + 100ms);
+}
+
+html[data-ready] .rise {
+  transform: translateY(0);
+}
+
+.fade-in {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  transition-delay: calc(var(--i, 0) * 80ms + 600ms);
+}
+
+html[data-ready] .fade-in {
+  opacity: 1;
+}
+
+/* hero letters */
+.glyph {
+  display: inline-block;
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    color 0.3s ease;
+}
+
+.glyph:hover {
+  transform: translateY(-6%) skewX(-6deg);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-paper);
+}
+
+/* outlined display text */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 235, 230, 0.55);
+  transition:
+    color 0.35s ease,
+    -webkit-text-stroke-color 0.35s ease;
+}
+
+.outline-text:hover {
+  color: var(--color-signal);
+  -webkit-text-stroke-color: var(--color-signal);
+}
+
+/* character roll on hover */
+.roll {
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.roll > span {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.55s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 18ms);
+}
+
+.roll > span::after {
+  content: attr(data-c);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--color-signal);
+}
+
+.roll-host:hover .roll > span {
+  transform: translateY(-100%);
+}
+
+/* reveal-on-view */
+.inview {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 1s ease,
+    transform 1.2s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+.inview.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+}

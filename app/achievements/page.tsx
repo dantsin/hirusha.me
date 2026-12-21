@@ -1,4 +1,8 @@
+import Link from "next/link";
 import AchievementList from "@/components/AchievementList";
+import Roll from "@/components/Roll";
+import { achievements } from "@/data/achievements";
+import { isGold } from "@/lib/achievements";
 
 export const metadata = {
   title: "Achievements — Hirusha Danthasinghe",
@@ -6,55 +10,60 @@ export const metadata = {
 };
 
 export default function AchievementsPage() {
-  return (
-    <main className="mx-auto min-h-screen max-w-5xl px-6">
-      <header className="flex items-center justify-between py-6">
-        <a
-          href="/"
-          className="font-mono text-xs tracking-tight text-neutral-300 transition-colors hover:text-white"
-        >
-          ITS / HIRUSHA.ME
-        </a>
+  const golds = achievements.filter((a) => isGold(a.result)).length;
+  const years = [...new Set(achievements.map((a) => a.year))].sort(
+    (a, b) => b - a,
+  );
 
-        <a
-          href="/"
-          className="font-mono text-xs text-neutral-600 transition-colors hover:text-white"
-        >
-          ← back home
-        </a>
+  return (
+    <main className="min-h-screen px-5 pb-32 sm:px-8">
+      <header className="flex min-h-[78svh] flex-col justify-end pb-14 pt-32">
+        <div className="mb-6 flex items-center gap-4 font-mono text-[11px] uppercase tracking-wider text-dim">
+          <span className="overflow-hidden">
+            <span className="rise" style={{ "--i": 4 } as React.CSSProperties}>
+              {years[years.length - 1]} — {years[0]}
+            </span>
+          </span>
+          <div className="h-px flex-1 bg-line" />
+          <span className="overflow-hidden">
+            <span
+              className="rise flex items-center gap-2"
+              style={{ "--i": 5 } as React.CSSProperties}
+            >
+              <span className="h-2 w-2 rounded-full bg-signal" />
+              <span className="text-paper">{golds} × 1st place</span>
+            </span>
+          </span>
+        </div>
+
+        <h1 className="flex flex-wrap items-end justify-between gap-x-6 text-[clamp(5rem,26vw,30rem)] font-semibold leading-[0.76] tracking-[-0.07em]">
+          <span className="sr-only">Achievements</span>
+          <span aria-hidden className="overflow-hidden pb-[0.04em] pt-[0.14em]">
+            <span className="rise tabular-nums">{achievements.length}</span>
+          </span>
+          <span
+            aria-hidden
+            className="-mr-[0.15em] overflow-hidden pb-[0.1em] pr-[0.15em] pt-[0.1em] font-serif text-[0.3em] font-normal italic leading-none tracking-[-0.02em] text-signal"
+          >
+            <span className="rise" style={{ "--i": 2 } as React.CSSProperties}>
+              achievements
+            </span>
+          </span>
+        </h1>
       </header>
 
-      <section className="py-24">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[180px_1fr] md:gap-12">
-          <div className="font-mono text-xs text-neutral-600">
-            01 / ACHIEVEMENTS
-          </div>
-
-          <div>
-            <h1 className="text-5xl font-medium tracking-[-0.04em] text-white sm:text-6xl">
-              things I've done.
-            </h1>
-
-            <p className="mt-7 max-w-xl text-sm leading-7 text-neutral-500">
-              Competitions, certifications, awards, and other things I've worked
-              towards over the years.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-neutral-800 py-16">
+      <div className="fade-in">
         <AchievementList />
-      </section>
+      </div>
 
-      <footer className="border-t border-neutral-800 py-8 font-mono text-[10px] text-neutral-700">
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
-          <span>© 2026 Hirusha Danthasinghe</span>
-          <a href="/" className="transition-colors hover:text-neutral-400">
-            back to home ↑
-          </a>
-        </div>
-      </footer>
+      <div className="mt-20 flex">
+        <Link
+          href="/"
+          className="roll-host -mx-2 px-2 py-3 font-mono text-[11px] uppercase tracking-wider text-dim transition-colors hover:text-paper"
+        >
+          <Roll text="← Back home" />
+        </Link>
+      </div>
     </main>
   );
 }

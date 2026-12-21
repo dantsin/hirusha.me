@@ -1,192 +1,139 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  achievements,
-  type Achievement,
-  type AchievementCategory,
-} from "@/data/achievements";
+import { achievements, type AchievementCategory } from "@/data/achievements";
+import { formatResult, isGold } from "@/lib/achievements";
 
-const filters: {
-  label: string;
-  value: "all" | AchievementCategory;
-}[] = [
-  { label: "all", value: "all" },
-  { label: "competitions", value: "competition" },
-  { label: "awards", value: "award" },
-  { label: "other", value: "other" },
+type Filter = "all" | AchievementCategory | "gold";
+
+const filters: { label: string; value: Filter }[] = [
+  { label: "All", value: "all" },
+  { label: "Competitions", value: "competition" },
+  { label: "Awards", value: "award" },
+  { label: "Other", value: "other" },
+  { label: "Gold", value: "gold" },
 ];
 
-const categoryLabels: Record<AchievementCategory, string> = {
-  competition: "competition",
-  award: "award",
-  other: "other",
-};
-
-function getOrdinal(number: number) {
-  if (number === 1) return "st";
-  if (number === 2) return "nd";
-  if (number === 3) return "rd";
-  return "th";
-}
-
-function formatResult(result: Achievement["result"]) {
-  switch (result.type) {
-    case "placement":
-      return `${result.place}${getOrdinal(result.place)} Place`;
-
-    case "runner-up":
-      return `${result.position}${getOrdinal(result.position)} Runner-up`;
-
-    case "status":
-      return result.status
-        .split("-")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join("-");
-
-    case "award":
-      return result.label;
-  }
-}
-
-function isFirstPlace(result: Achievement["result"]) {
-  return result.type === "placement" && result.place === 1;
+function matches(filter: Filter) {
+  if (filter === "all") return achievements;
+  if (filter === "gold") return achievements.filter((a) => isGold(a.result));
+  return achievements.filter((a) => a.category === filter);
 }
 
 export default function AchievementList() {
-  const [activeFilter, setActiveFilter] = useState<"all" | AchievementCategory>(
-    "all",
-  );
+  const [filter, setFilter] = useState<Filter>("all");
 
-  const filteredAchievements = useMemo(() => {
-    if (activeFilter === "all") {
-      return achievements;
-    }
+  const list = useMemo(() => matches(filter), [filter]);
 
-    return achievements.filter(
-      (achievement) => achievement.category === activeFilter,
-    );
-  }, [activeFilter]);
-
-  const groupedAchievements = useMemo(() => {
-    return filteredAchievements.reduce<Record<number, Achievement[]>>(
-      (groups, achievement) => {
-        if (!groups[achievement.year]) {
-          groups[achievement.year] = [];
-        }
-
-        groups[achievement.year].push(achievement);
-
-        return groups;
-      },
-      {},
-    );
-  }, [filteredAchievements]);
-
-  const years = Object.keys(groupedAchievements)
-    .map(Number)
-    .sort((a, b) => b - a);
+  const years = [...new Set(list.map((a) => a.year))];
 
   return (
     <div>
-      {/* Filters */}
-      <div className="mb-12 flex flex-wrap gap-x-5 gap-y-3 border-b border-neutral-800 pb-6 font-mono text-xs">
-        {filters.map((filter) => {
-          const active = activeFilter === filter.value;
-
-          return (
-            <button
-              key={filter.value}
-              type="button"
-              onClick={() => setActiveFilter(filter.value)}
-              className={`transition-colors ${
-                active
-                  ? "text-white"
-                  : "text-neutral-700 hover:text-neutral-400"
-              }`}
-            >
-              {active && <span className="mr-2 text-[var(--accent)]">●</span>}
-
-              {filter.label}
-            </button>
-          );
-        })}
+      <div className="mb-10 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-wider">
+        {filters
+          .filter((f) => matches(f.value).length > 0)
+          .map((f) => {
+            const on = filter === f.value;
+            return (
+              <button
+                key={f.value}
+                type="button"
+                onClick={() => setFilter(f.value)}
+                aria-pressed={on}
+                className={`flex items-center gap-2 rounded-full border px-4 py-2 transition-colors ${
+                  on
+                    ? "border-paper bg-paper text-ink"
+                    : "border-line text-dim hover:border-paper/40 hover:text-paper"
+                }`}
+              >
+                {f.value === "gold" && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+                )}
+                {f.label}
+                <sup className="tabular-nums opacity-60">
+                  {matches(f.value).length}
+                </sup>
+              </button>
+            );
+          })}
       </div>
 
-      {/* Achievement list */}
-      {years.length > 0 ? (
-        <div className="space-y-16">
-          {years.map((year) => (
-            <div key={year}>
-              {/* Year */}
-              <div className="mb-5 font-mono text-xs text-neutral-600">
+      <div className="border-t border-line">
+        {years.map((year) => (
+          <div
+            key={year}
+            className="grid grid-cols-1 border-b border-line md:grid-cols-[minmax(0,16rem)_1fr]"
+          >
+            <div className="pt-6 md:pt-8">
+              <span className="sticky top-24 block text-6xl font-semibold leading-none tracking-[-0.06em] text-paper/15 md:text-8xl">
                 {year}
-              </div>
+              </span>
+            </div>
 
-              <div className="border-t border-neutral-800">
-                {groupedAchievements[year].map((achievement, index) => {
-                  const firstPlace = isFirstPlace(achievement.result);
-
+            <div>
+              {list
+                .filter((a) => a.year === year)
+                .map((a, i) => {
+                  const gold = isGold(a.result);
                   return (
                     <article
-                      key={achievement.id}
-                      className="group border-b border-neutral-800 py-7"
+                      key={a.id}
+                      tabIndex={0}
+                      className="group relative overflow-hidden border-t border-line outline-none md:first:border-t-0"
                     >
-                      <div className="grid grid-cols-[36px_1fr] gap-4 sm:grid-cols-[50px_1fr_120px]">
-                        {/* Number */}
-                        <span className="font-mono text-xs text-neutral-700 transition-colors group-hover:text-[var(--accent)]">
-                          {String(index + 1).padStart(2, "0")}
+                      <span className="absolute inset-0 origin-bottom scale-y-0 bg-paper transition-transform duration-500 ease-out-expo group-hover:scale-y-100 group-focus-visible:scale-y-100" />
+                      <div className="relative grid grid-cols-[2.5rem_1fr] gap-x-4 px-2 py-6 transition-colors duration-300 group-hover:text-ink group-focus-visible:text-ink sm:grid-cols-[3rem_1fr_auto] sm:px-4 sm:py-8">
+                        <span className="pt-2 font-mono text-[11px] text-dim group-hover:text-ink/50">
+                          {String(i + 1).padStart(2, "0")}
                         </span>
 
-                        {/* Content */}
                         <div>
-                          {/* Title + result */}
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                            <h2 className="text-sm text-neutral-200 transition-colors group-hover:text-white">
-                              {achievement.title}
-                            </h2>
+                          <h2 className="text-[clamp(1.5rem,3vw,2.6rem)] font-medium leading-[1.05] tracking-[-0.035em]">
+                            {a.title}
+                          </h2>
 
-                            <span
-                              className={`font-mono text-[10px] ${
-                                firstPlace
-                                  ? "text-[var(--accent)]"
-                                  : "text-neutral-600"
-                              }`}
-                            >
-                              {formatResult(achievement.result)}
-                            </span>
+                          <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-out-expo group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] [@media(hover:none)]:grid-rows-[1fr]">
+                            <div className="overflow-hidden">
+                              <p className="max-w-xl pt-4 text-sm leading-6 text-paper/55 group-hover:text-ink/70 group-focus-visible:text-ink/70">
+                                {a.description}
+                              </p>
+                              <p className="pt-3 font-mono text-[10px] uppercase tracking-wider text-dim group-hover:text-ink/50 group-focus-visible:text-ink/50">
+                                {a.organization}
+                              </p>
+                            </div>
                           </div>
 
-                          {/* Description */}
-                          <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500">
-                            {achievement.description}
-                          </p>
-
-                          {/* Metadata */}
-                          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[10px] text-neutral-700">
-                            <span>{achievement.organization}</span>
-
-                            <span>{categoryLabels[achievement.category]}</span>
-                          </div>
+                          <span
+                            className={`mt-2 block font-serif text-xl italic sm:hidden ${
+                              gold
+                                ? "text-signal group-hover:text-ink"
+                                : "text-paper/50 group-hover:text-ink/70"
+                            }`}
+                          >
+                            {formatResult(a.result)}
+                          </span>
                         </div>
 
-                        {/* Year */}
-                        <span className="hidden text-right font-mono text-xs text-neutral-800 transition-colors group-hover:text-neutral-600 sm:block">
-                          {year}
+                        <span
+                          className={`hidden items-center gap-2 self-start pt-1 font-serif text-2xl italic sm:flex ${
+                            gold
+                              ? "text-signal group-hover:text-ink"
+                              : "text-paper/50 group-hover:text-ink/70"
+                          }`}
+                        >
+                          {gold && (
+                            <span className="h-2 w-2 rounded-full bg-signal group-hover:bg-ink" />
+                          )}
+                          {formatResult(a.result)}
                         </span>
                       </div>
                     </article>
                   );
                 })}
-              </div>
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="border border-dashed border-neutral-800 py-16 text-center font-mono text-xs text-neutral-700">
-          no achievements found
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
