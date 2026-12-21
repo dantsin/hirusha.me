@@ -61,19 +61,19 @@ export default function Contact() {
         >
           <a
             href={`mailto:${EMAIL}`}
-            className="roll-host text-[clamp(1.4rem,3.4vw,3rem)] font-medium tracking-[-0.03em]"
+            className="roll-host -mx-2 -my-3 self-start px-2 py-3 text-[clamp(1.4rem,3.4vw,3rem)] font-medium tracking-[-0.03em] md:self-auto"
           >
             <Roll text={EMAIL} />
           </a>
 
-          <div className="flex gap-6 font-mono text-[11px] uppercase tracking-wider">
+          <div className="-mx-2 -my-3 flex gap-2 font-mono text-[11px] uppercase tracking-wider">
             {socials.map((s) => (
               <a
                 key={s.href}
                 href={s.href}
                 target="_blank"
                 rel="noreferrer"
-                className="roll-host text-paper/70 hover:text-paper"
+                className="roll-host px-2 py-3 text-paper/70 hover:text-paper"
               >
                 <Roll text={s.label} />
               </a>

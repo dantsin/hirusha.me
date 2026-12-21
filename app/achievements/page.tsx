@@ -38,7 +38,10 @@ export default function AchievementsPage() {
 
         <h1 className="flex flex-wrap items-end justify-between gap-x-6 text-[clamp(5rem,26vw,30rem)] font-semibold leading-[0.76] tracking-[-0.07em]">
           <span className="sr-only">Achievements</span>
-          <span aria-hidden className="overflow-hidden pb-[0.04em] pt-[0.14em]">
+          <span
+            aria-hidden
+            className="-mr-[0.1em] overflow-hidden pb-[0.04em] pr-[0.1em] pt-[0.14em]"
+          >
             <span className="rise tabular-nums">{achievements.length}</span>
           </span>
           <span

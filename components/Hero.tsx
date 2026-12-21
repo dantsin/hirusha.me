@@ -29,7 +29,7 @@ export default function Hero() {
 
         <h1
           aria-label="Hirusha Danthasinghe"
-          className="-mx-[0.02em] flex justify-between overflow-hidden -mt-[0.08em] pb-[0.04em] pt-[0.14em] text-[21.6vw] font-semibold leading-[0.76] tracking-[-0.04em] text-paper"
+          className="-ml-[0.02em] -mr-[0.08em] flex justify-between overflow-hidden pr-[0.06em] -mt-[0.08em] pb-[0.04em] pt-[0.14em] text-[21.6vw] font-semibold leading-[0.76] tracking-[-0.04em] text-paper"
         >
           {[...NAME].map((c, i) => (
             <span
